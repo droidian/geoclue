@@ -123,6 +123,9 @@ disconnect_from_service (GClueHybrisSource *source)
         g_signal_handlers_disconnect_by_func(G_OBJECT(source),
                                              G_CALLBACK(on_location_changed),
                                              priv->hybris);
+        g_signal_handlers_disconnect_by_func(G_OBJECT(priv->hybris),
+                                             G_CALLBACK(on_set_location),
+                                             source);
 
         gclue_hybris_gnssStop(priv->hybris);
 }
@@ -223,12 +226,12 @@ static GClueLocationSourceStopResult
 gclue_hybris_source_stop (GClueLocationSource *source)
 {
         GClueLocationSourceClass *base_class;
-        GClueLocationSourceStartResult base_result;
+        GClueLocationSourceStopResult base_result;
 
         g_return_val_if_fail (GCLUE_IS_HYBRIS_SOURCE (source), FALSE);
 
         base_class = GCLUE_LOCATION_SOURCE_CLASS (gclue_hybris_source_parent_class);
-        base_result = base_class->start (source);
+        base_result = base_class->stop (source);
         if (base_result != GCLUE_LOCATION_SOURCE_STOP_RESULT_OK)
                 return base_result;
 
